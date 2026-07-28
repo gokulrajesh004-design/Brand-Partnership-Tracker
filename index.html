@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Brand Partnership Pipeline &middot; SmartQ</title>
+<meta name="description" content="Internal brand partnership lead tracker.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FEBF34'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --y:#FEBF34; --y-hover:#FEB20C; --y-50:#FFF9EB; --y-200:#FFE5AE; --y-800:#B98001;
+    --b:#0D6EFD; --b-50:#EBF3FF; --b-800:#052C65;
+    --t1:#131313; --t2:#414141; --t3:#777777; --rev:#FFFFFF; --link:#0A58CA;
+    --page:#F5F5F5; --panel:#FFFFFF;
+    --ok:#2ED17B; --ok-t:#16884B; --ok-50:#E5FFF1;
+    --warn:#FF9E1D; --warn-t:#F78D00; --warn-50:#FFF5E8;
+    --err:#FA1024; --err-50:#FFE7E9; --err-300:#FB3748;
+    --pur:#6F42C1; --pur-50:#F1E9FF; --pur-t:#59359A; --pur-300:#A98EDA;
+    --bl:#E5E5E5; --bm:#CCCCCC;
+    --r-card:8px; --r-in:6px; --r-pill:999px; --r-sm:4px;
+    --sh-card:0 1px 4px rgba(19,19,19,.06);
+    --sh-lift:0 6px 18px rgba(19,19,19,.10);
+    --sh-panel:0 4px 16px rgba(19,19,19,.12);
+    --ff:'Figtree',system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body,#sq-root{font-family:var(--ff);color:var(--t1);background:var(--page)}
+  #sq-root{min-height:100vh;padding:24px 24px 8px;font-size:14px;line-height:22px;-webkit-font-smoothing:antialiased}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  .eyebrow{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--t3)}
+  :focus-visible{outline:2px solid var(--b);outline-offset:2px;border-radius:var(--r-sm)}
+
+  /* ---- masthead ---- */
+  .mast{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+  .mark{display:flex;align-items:center;gap:12px}
+  .logo{height:30px;width:auto;display:block;flex:none}
+  .mark .rule{width:1px;height:30px;background:var(--bl);flex:none}
+  h1{font-size:21px;line-height:27px;font-weight:700;letter-spacing:-.02em}
+  .mast .sub{font-size:12px;line-height:18px;color:var(--t3);margin-top:1px}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+  button{font-family:var(--ff);cursor:pointer;border:none;font-size:13px}
+  .btn{padding:8px 15px;border-radius:var(--r-in);font-weight:600;transition:background .14s,border-color .14s,box-shadow .14s,transform .1s;white-space:nowrap}
+  .btn:active{transform:translateY(1px)}
+  .btn-p{background:var(--y);color:var(--t1);box-shadow:0 1px 3px rgba(254,191,52,.5)}
+  .btn-p:hover{background:var(--y-hover)}
+  .btn-s{background:var(--y-50);color:var(--y-800);border:1px solid var(--y-200)}
+  .btn-s:hover{background:var(--y-200)}
+  .btn-g{background:var(--panel);color:var(--t2);border:1px solid var(--bl)}
+  .btn-g:hover{border-color:var(--bm);color:var(--t1)}
+  .btn-d{background:var(--panel);color:var(--err);border:1px solid var(--err-300)}
+  .btn-d:hover{background:var(--err-50)}
+  .btn-sm{padding:6px 12px;font-size:12px}
+
+  /* ---- pipeline overview (signature) ---- */
+  .ov{background:var(--panel);border:1px solid var(--bl);border-radius:var(--r-card);box-shadow:var(--sh-card);padding:17px 20px 15px;margin-bottom:14px}
+  .ov-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:13px}
+  .ov-read{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .ov-read .big{font-size:32px;line-height:32px;font-weight:800;letter-spacing:-.035em}
+  .ov-read .cap{font-size:13px;font-weight:600;color:var(--t2)}
+  .ov-read .dot{width:3px;height:3px;border-radius:50%;background:var(--bm);margin:0 3px 4px}
+  .ov-read .mut{font-size:12px;color:var(--t3)}
+
+  .track{display:flex;gap:2px;height:14px;border-radius:var(--r-pill);overflow:hidden;background:#EDEDED;margin-bottom:14px}
+  .track i{background:var(--sc);opacity:.85;transition:opacity .18s,flex-grow .35s cubic-bezier(.2,.8,.3,1);min-width:0}
+  .track i.on{opacity:1}
+  .track i.dim{opacity:.22}
+  @media(prefers-reduced-motion:no-preference){
+    .track i{animation:slide .55s cubic-bezier(.2,.8,.3,1) both}
+    @keyframes slide{from{flex-grow:.0001}}
+  }
+
+  .legend{display:grid;grid-template-columns:repeat(6,1fr) 1px 92px;gap:0 12px;align-items:start}
+  .lg{background:none;padding:9px 0 0;text-align:left;border-top:3px solid var(--sc);border-radius:2px 2px 0 0;transition:opacity .16s}
+  .lg:hover{opacity:.62}
+  .lg .n{font-size:20px;line-height:22px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .lg .t{font-size:10px;font-weight:700;letter-spacing:.055em;text-transform:uppercase;color:var(--t3);line-height:14px;margin-top:3px;min-height:28px}
+  .lg.on .t{color:var(--t1)}
+  .lg.on .n{color:var(--t1)}
+  .lg.zero{border-top-color:var(--bl)}
+  .lg.zero .n{color:var(--bm)}
+  .lg-rule{background:var(--bl);align-self:stretch;margin-top:9px}
+
+  /* ---- toolbar ---- */
+  .bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  input[type=text],select,textarea{font-family:var(--ff);font-size:14px;padding:8px 11px;border:1px solid var(--bl);border-radius:var(--r-in);color:var(--t1);background:var(--panel);outline:none;width:100%;transition:border-color .14s,box-shadow .14s}
+  input:focus,select:focus,textarea:focus{border-color:var(--y);box-shadow:0 0 0 3px rgba(254,191,52,.22)}
+  input::placeholder,textarea::placeholder{color:var(--t3)}
+  .srch{position:relative;flex:1;min-width:210px;max-width:330px}
+  .srch input{padding-left:32px}
+  .srch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--t3)}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:var(--r-pill);border:1px solid var(--bl);background:var(--panel);font-size:12px;font-weight:600;color:var(--t2);transition:.14s}
+  .pill:hover{border-color:var(--bm)}
+  .pill.on{background:var(--warn-50);border-color:var(--warn);color:var(--warn-t)}
+  .pill .b{background:var(--warn);color:#fff;border-radius:var(--r-pill);padding:0 6px;font-size:11px;font-weight:700;line-height:17px}
+  .pill.on .b{background:var(--warn-t)}
+  .grow{flex:1}
+  .shown{font-size:12px;color:var(--t3)}
+  .where{font-size:11px;font-weight:600;color:var(--y-800);background:var(--y-50);border:1px solid var(--y-200);border-radius:var(--r-pill);padding:3px 10px;cursor:help}
+
+  /* ---- board ---- */
+  .board{display:flex;gap:12px;overflow-x:auto;padding:2px 0 18px;align-items:flex-start;scrollbar-width:thin}
+  .board::-webkit-scrollbar{height:9px}
+  .board::-webkit-scrollbar-thumb{background:var(--bm);border-radius:99px}
+  .col{flex:0 0 264px;background:var(--panel);border:1px solid var(--bl);border-radius:var(--r-card);padding:0 0 10px;transition:border-color .15s,background .15s}
+  .col.over{border-color:var(--y);background:var(--y-50);box-shadow:0 0 0 3px rgba(254,191,52,.2)}
+  .chead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px 10px;border-top:3px solid var(--sc);border-radius:var(--r-card) var(--r-card) 0 0;margin-bottom:2px}
+  .ctitle{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);line-height:14px}
+  .cnum{font-size:12px;font-weight:700;color:var(--t3);flex:none}
+  .cards{display:flex;flex-direction:column;gap:8px;padding:0 10px;min-height:44px}
+
+  .card{background:var(--panel);border:1px solid var(--bl);border-radius:var(--r-card);padding:11px 12px;cursor:pointer;transition:box-shadow .15s,border-color .15s,transform .12s}
+  .card:hover{border-color:var(--bm);box-shadow:var(--sh-lift);transform:translateY(-2px)}
+  .card:active{transform:translateY(0)}
+  .card.dragging{opacity:.35;box-shadow:none}
+  .cname{font-size:13.5px;font-weight:700;line-height:19px;letter-spacing:-.01em;word-break:break-word}
+  .cmeta{font-size:11.5px;line-height:17px;color:var(--t3);word-break:break-word;margin-top:2px}
+  .cperson{font-size:11.5px;line-height:17px;color:var(--t2);margin-top:2px;font-weight:500}
+  .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:10px;line-height:16px;font-weight:600;padding:1px 7px;border-radius:var(--r-sm);border:1px solid}
+  .c-y{background:var(--y-50);color:var(--y-800);border-color:var(--y-200)}
+  .c-b{background:var(--b-50);color:var(--b-800);border-color:#A5C8FC}
+  .c-p{background:var(--pur-50);color:var(--pur-t);border-color:var(--pur-300)}
+  .cupd{margin-top:8px;padding-top:8px;border-top:1px solid var(--bl);font-size:11.5px;line-height:17px;color:var(--t2);word-break:break-word}
+  .cupd.ctxonly{color:var(--t3);border-top-style:dashed}
+  .cupd .w{display:block;font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);margin-bottom:2px;font-variant-numeric:tabular-nums}
+  .flag{color:var(--warn-t);font-size:11px;font-weight:700;margin-top:7px;display:flex;gap:5px;align-items:center}
+  .flag i{width:13px;height:13px;border-radius:50%;background:var(--warn);color:#fff;font-style:normal;font-size:9px;font-weight:800;display:grid;place-items:center;flex:none;line-height:1}
+  .pips{display:flex;gap:3px;margin-top:9px}
+  .pips i{height:4px;flex:1;border-radius:99px;background:var(--bl)}
+  .pips i.f{background:var(--ok)}
+  .pipl{font-size:10.5px;color:var(--t3);margin-top:5px;font-weight:600}
+  .none{font-size:11.5px;color:var(--bm);text-align:center;padding:16px 8px;line-height:17px}
+
+  /* ---- drawer ---- */
+  .scrim{position:fixed;inset:0;background:rgba(19,19,19,.4);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(510px,100%);background:var(--panel);z-index:50;box-shadow:var(--sh-panel);transform:translateX(100%);transition:transform .24s cubic-bezier(.2,.8,.3,1);display:flex;flex-direction:column}
+  .drawer.on{transform:translateX(0)}
+  @media(prefers-reduced-motion:reduce){.drawer,.scrim{transition:none}}
+  .dhead{padding:18px 22px 15px;border-bottom:1px solid var(--bl);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .dhead h2{font-size:19px;line-height:26px;font-weight:700;letter-spacing:-.02em;word-break:break-word}
+  .dhead .st{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);margin-top:5px}
+  .dhead .st i{width:7px;height:7px;border-radius:50%;background:var(--sc);flex:none}
+  .dbody{padding:18px 22px 24px;overflow-y:auto;flex:1}
+  .dfoot{padding:12px 22px;border-top:1px solid var(--bl);display:flex;gap:8px;justify-content:space-between;align-items:center;background:var(--page)}
+  .x{background:none;font-size:20px;color:var(--t3);line-height:1;padding:3px 7px;border-radius:var(--r-sm)}
+  .x:hover{color:var(--t1);background:var(--page)}
+  .fld{margin-bottom:13px}
+  .fld label{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--t3);margin-bottom:5px}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  textarea{resize:vertical;min-height:84px;line-height:21px}
+  .hint{font-size:11px;line-height:16px;color:var(--t3);margin-top:5px}
+  .sect{display:flex;align-items:center;gap:10px;margin:22px 0 13px}
+  .sect span{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+  .sect:after{content:"";flex:1;height:1px;background:var(--bl)}
+  .sect:first-child{margin-top:0}
+  .docbox{background:var(--y-50);border:1px solid var(--y-200);border-radius:var(--r-card);padding:6px 14px 10px}
+  .docrow{display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:13.5px;border-bottom:1px solid rgba(185,128,1,.14)}
+  .docrow:last-child{border-bottom:none}
+  .docrow input{width:16px;height:16px;accent-color:var(--ok-t);cursor:pointer;margin-top:3px;flex:none}
+  .docrow label{cursor:pointer;line-height:21px;font-weight:600;color:var(--t1)}
+  .docrow .note{display:block;font-size:11px;line-height:16px;color:var(--y-800);font-weight:500}
+  .banner{border-radius:var(--r-in);padding:10px 13px;font-size:12px;line-height:18px;margin-bottom:14px;border:1px solid}
+  .b-warn{background:var(--warn-50);border-color:#FFAE42;color:#D27800}
+  .b-info{background:var(--b-50);border-color:#A5C8FC;color:var(--b-800)}
+  .req{background:var(--warn-50);border:1px solid var(--warn);border-radius:var(--r-in);padding:11px 13px;margin-bottom:13px}
+  .req .h{font-size:12px;font-weight:700;color:#D27800;margin-bottom:3px}
+  .req .m{font-size:11px;line-height:16px;color:#D27800;margin-bottom:9px}
+  .req textarea{min-height:70px;background:#fff;border-color:#FFAE42}
+  .req.bad textarea{border-color:var(--err-300);box-shadow:0 0 0 3px rgba(250,16,36,.14)}
+  .mv{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--t2)}
+  .mv i{width:7px;height:7px;border-radius:50%;flex:none}
+  .mv .ar{color:var(--t3);font-weight:600}
+
+  .ctx{background:var(--page);border:1px solid var(--bl);border-left:3px solid var(--bm);border-radius:var(--r-in);padding:9px 12px;margin-bottom:10px}
+  .ctx .k{font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);display:flex;align-items:center;gap:6px;margin-bottom:4px}
+  .ctx .k b{font-weight:700;color:var(--bm);font-size:9px;border:1px solid var(--border-medium,var(--bm));border-radius:3px;padding:0 4px;letter-spacing:.04em}
+  .ctx .v{font-size:13px;line-height:20px;color:var(--t2);white-space:pre-wrap;word-break:break-word}
+  .log{display:flex;flex-direction:column;gap:0}
+  .lrow{display:grid;grid-template-columns:9px 1fr;gap:11px;padding:0 0 14px;position:relative}
+  .lrow:before{content:"";position:absolute;left:4px;top:14px;bottom:0;width:1px;background:var(--bl)}
+  .lrow:last-child:before{display:none}
+  .lrow .pin{width:9px;height:9px;border-radius:50%;background:var(--sc,var(--bm));margin-top:5px;box-shadow:0 0 0 2px var(--panel)}
+  .lmeta{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:3px}
+  .lwhen{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);font-variant-numeric:tabular-nums}
+  .ltext{font-size:13px;line-height:20px;color:var(--t1);white-space:pre-wrap;word-break:break-word}
+  .ledit{background:none;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--link);padding:0}
+  .ledit:hover{text-decoration:underline}
+  .logempty{font-size:12px;color:var(--t3);line-height:18px;padding:2px 0 12px;font-style:italic}
+  .addbox{border:1px dashed var(--bm);border-radius:var(--r-in);padding:11px 12px;background:var(--page)}
+  .addbox textarea{min-height:62px;background:#fff}
+  .addbox .r{display:flex;justify-content:flex-end;margin-top:8px}
+
+  .chk{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);cursor:pointer;user-select:none;font-weight:500}
+  .chk input{width:15px;height:15px;accent-color:var(--y);cursor:pointer}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--t1);color:#fff;padding:11px 20px;border-radius:var(--r-pill);font-size:13px;font-weight:600;z-index:90;transition:transform .26s cubic-bezier(.2,.8,.3,1);box-shadow:0 8px 24px rgba(19,19,19,.3)}
+  .toast.on{transform:translateX(-50%) translateY(0)}
+  .loading{text-align:center;padding:90px 20px;color:var(--t3);font-size:13px}
+  .spin{width:24px;height:24px;border:2.5px solid var(--bl);border-top-color:var(--y);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 14px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  a{color:var(--link)}
+  @media(max-width:720px){
+    #sq-root{padding:14px 14px 6px}
+    h1{font-size:18px;line-height:24px}
+    .legend{grid-template-columns:repeat(3,1fr);gap:14px 12px}
+    .lg-rule{display:none}
+    .ov-read .big{font-size:26px;line-height:26px}
+    .g2{grid-template-columns:1fr}
+    .dbody,.dhead,.dfoot{padding-left:16px;padding-right:16px}
+  }
+</style>
+</head>
+<body>
+<div id="sq-root">
+  <div id="app"><div class="loading"><div class="spin"></div>Loading tracker</div></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='sq_brand_leads_v1', SHARED=true;
+
+/* ---- storage adapter -----------------------------------------------------
+   Inside the Claude artifact runtime, window.storage persists across sessions
+   and can be shared. Served as a standalone file there is no such API, so we
+   fall back to this browser's localStorage, and to memory if even that is
+   blocked (private windows, some file:// contexts). MODE is surfaced in the UI
+   so nobody assumes a device-local copy is shared with anyone. */
+const STORE=(function(){
+  if(typeof window!=='undefined'&&window.storage&&typeof window.storage.get==='function'){
+    return {mode:'shared',
+      get:k=>window.storage.get(k,SHARED),
+      set:(k,v)=>window.storage.set(k,v,SHARED)};
+  }
+  let localOK=false;
+  try{const t='__sq_probe__';localStorage.setItem(t,'1');localStorage.removeItem(t);localOK=true;}catch(e){localOK=false;}
+  if(localOK){
+    return {mode:'device',
+      get:async k=>{const v=localStorage.getItem(k);if(v===null)throw new Error('not found');return {key:k,value:v};},
+      set:async (k,v)=>{localStorage.setItem(k,v);return {key:k,value:v};}};
+  }
+  const mem={};
+  return {mode:'memory',
+    get:async k=>{if(!(k in mem))throw new Error('not found');return {key:k,value:mem[k]};},
+    set:async (k,v)=>{mem[k]=v;return {key:k,value:v};}};
+})();
+
+const STAGES=[
+ {id:'yet_to_talk', name:'Yet to talk',            color:'#777777'},
+ {id:'fm_todo',     name:'First meeting to be done',color:'#0D6EFD'},
+ {id:'fm_done',     name:'First meeting done',      color:'#6F42C1'},
+ {id:'in_disc',     name:'In discussion',           color:'#FF9E1D'},
+ {id:'closed',      name:'Closed',                  color:'#2ED17B'},
+ {id:'onboarding',  name:'Onboarding initiated',    color:'#FEBF34'},
+ {id:'dead',        name:'Dead',                    color:'#FA1024'}
+];
+const REMARK_FROM=0; // remarks open at every stage, since website requests arrive at "Yet to talk"
+const XF=[
+ {k:'certifications',n:'Certifications claimed'},
+ {k:'serviceModel',  n:'Service model'},
+ {k:'capacity',      n:'Serving capacity'},
+ {k:'multiCity',     n:'Multi-city presence'},
+ {k:'clientele',     n:'Existing clientele'}
+];
+const WEB_MAP=[
+ ['name','partner'],
+ ['contact email address','email'],
+ ['contact number','phone'],
+ ['company organization name','brand'],
+ ['category of f&b capabilities','category'],
+ ['certifications you have','certifications'],
+ ['service model','serviceModel'],
+ ['serving capacity','capacity'],
+ ['do you have presence across multiple cities','multiCity'],
+ ['mention all locations you are present in','location'],
+ ['existing clientele','clientele'],
+ ['describe your request here','remarks']
+];
+const norm=s=>String(s||'').toLowerCase().replace(/[:/*?.,\-_]/g,' ').replace(/\s+/g,' ').trim();
+const DOCS=[
+ {k:'gst',    n:'GST Certificate', note:''},
+ {k:'fssai',  n:'FSSAI Certificate', note:''},
+ {k:'cheque', n:'Cancelled cheque', note:'Must carry the trade name'},
+ {k:'aadhaar',n:'Aadhaar', note:'Only if the entity is a proprietorship'}
+];
+
+/* Seed = the 33 rows from Brand_Leads_Tracker.xlsx, values kept verbatim.
+   Free text that was sitting in the Status column has been moved into Remarks.
+   review:true marks rows where the stage could not be read off the sheet with confidence. */
+const SEED=[
+ ["PaQit traders LLP","2026-01-05","pune, bangalore","Corporate","","Vinutha","vinutha@paqit.in","8888867573","website","","","pop ups","Gokul","closed",'Sheet said "Closed". Confirm whether this is closed-won or closed-lost.',true],
+ ["Twlite Bionic","2026-01-12","Bangalore","Corporate","","","twlitebionic@gmail.com","88844 93936","from rahul supply","","","pop ups","Gokul","dead","",false],
+ ["Mabel Confectionery","2026-01-13","Bangalore","Corporate","","","mabelconfectionery@gmail.com","93535 93447","website","","","pop ups","Gokul","fm_done","",false],
+ ["cookincloud","2026-01-25","chennai","Corporate","","","osp_raj@yahoo.com","9500092351","website","www.cookincloud.com","","pop ups","Gokul","dead","",false],
+ ["Snack Savvy Innovations/ Anyway","2026-02-17","Kota","Corporate","","Agam Agarwal","agam.agarwal@anywaysnacks.com","9660559486","website","https://www.anywaysnacks.com","","pop ups","Gokul","dead","",false],
+ ["Peping","2026-02-17","Bangalore","Corporate","","","Vikaash@peping.in","8884201888","website","","","pop ups","Gokul","in_disc","Want to place fridges in tuckshop.",false],
+ ["Monday Bar","2026-02-17","Mumbai","Corporate","","","danesh@willnevergrowup.com","9082157568","website","https://www.mondaybar.co/","","pop ups","Gokul","dead","",false],
+ ["Legit Foods","2026-02-17","Bangalore","Corporate","","","praveen.kumar@legitfoods.store","9353603071","website","Legit Foods Store","","pop ups","Gokul","closed",'Sheet said "pop ups happening", so this looks already live. Confirm the right stage.',true],
+ ["Juice Wale","2026-05-08","Pune, Mumbai, Delhi, Nashik","Vending Machine","Beverages","Ramani Davare","Ramani@foodsystems.in","9860070997","Google","https://juicewale.in/","","Vending Machine","Gokul","dead","",false],
+ ["VC Nutrifoods","2026-06-05","Vijayawada, hyderabad, chennai, Kozhikhode, delhi, mumbai, kolkata","Corporate","Snacks","Apoorv Swami","p25apoorvs@iimidr.ac.in","8881859654","Google","https://vcnutrifoods.com","","counters, vending machines","Gokul","fm_todo","",false],
+ ["KISN Foods (Crispanna)","2026-06-05","Bangalore","Corporate","Millet-based snacks","Karthick P","connect@kisnfoods.in","6364301684","Market research","https://www.kisnfoods.in","","counter, micro market, vending machines","Gokul","in_disc","To be followed up.",false],
+ ["NIL","29-4-2026","","","","Rakesh","","","","","https://www.linkedin.com/in/rakesh-jain-28534626/","Collab/partnership","Gokul","fm_todo","Brand name is blank in the sheet.",false],
+ ["Ruskle","15-05-2026","Bangalore","Corporate","packed rusks","Jacob","jacob.hclean@gmail.com","9535822055","Personal reference","https://www.ruskle.in","","micromarket- vending","Gokul","in_disc","Want to look at pantry.",false],
+ ["Patil Kaki","15-05-2027","Mumbai, Navi Mumbai and Thane","Corporate","snacks","Kiara Patil","unnati@patilkaki.com","9920999009","Linkedin","https://www.patilkaki.com","","micromarket- vending","Gokul","in_disc",'Sheet said "existing vendor". Confirm the stage. Lead date year may be a typo.',true],
+ ["Parry's","25-05-2026","Bangalore, Chennai","Corporate","Millets and sugar","","","","Referance","E.I.D. Parry (India) Limited","","Sampling, micro markets","Gokul","closed","Deal closed.",false],
+ ["Activ hippy","25-05-2027","Bangalore","Sampling, tuckshop, micromarket","Energy drink","","","","Referance","https://activhippy.com/","","Tuckshops, vending, micromarkets","Gokul","in_disc","Sampling and tuckshop placement. Lead date year may be a typo.",false],
+ ["Bingo","25-05-2028","Bangalore","Sampling","Popped Chips","","","","Referance","Bingo Popped Chips","","Sampling, micro markets","Gokul","dead","Lead date year may be a typo.",false],
+ ["Yakult","25-05-2029","Bangalore","Sampling, tuckshop, micromarket","Drink","","","","Referance","Yakult India","","Sampling","Gokul","dead","Lead date year may be a typo.",false],
+ ["Akshaykalpa","25-05-2030","Bangalore","Sampling, tuckshop, micromarket","Organic buttermilk","","","","Referance","Akshayakalpa Organic","","Sampling","Gokul","fm_todo","Lead date year may be a typo.",false],
+ ["Salary se","25-05-2031","Bangalore","App Partnership","Promotions","","","","Referance","SalarySe","","Promotions","Gokul","in_disc","Deal going on. Lead date year may be a typo.",false],
+ ["PEPSI","27-05-2026","Telengana","corporate","MRP packaged","Ankit","ankitkumarsia2004@gmail.com","9908553623","Personal reference","https://pepsi.com","","MRP packaged","Gokul","dead","Dead, they are a distributor.",false],
+ ["Dripburst","28-05-2026","Bangalore","corporate","MRP packaged","Jakkireddy Ishan Abhinav Readdy","t26c1.ffp@mesaschool.co","7207029977","Google","https://dripburstmesas.in/","","MRP packaged","Gokul","yet_to_talk","",false],
+ ["Alpino Health Foods","2026-03-06","Bangalore, Delhi, Mumbai","Corporate","MRP packaged","Arpita","arpita.p@alpinohealthfoods.com","9213009195","Linkedin","https://alpinohealthfoods.com","","MRP packaged","Gokul","in_disc","Second meeting to be done. Sheet had POC as Golkul.",false],
+ ["Meetha Pitara","2026-04-06","Mumbai","corporate","MRP packaged","Kovid dutta","hello@meethapitara.com","8108666636","Linkedin","http://www.meethapitara.com","","MRP packaged","Gokul","dead","",false],
+ ["Aroma's of coorg","2026-08-06","Bangalore","Corporate","MRP packaged","","","","","","","","","dead","",false],
+ ["phalada organics consumer products ltd","16/6/2026","pan india","corportae","MRP packaged","Ashwini K G","ashwini.kg@pureandsure.in","6360080434","Linkdin","https://pureandsure.in/","","MRP packaged","Gokul","yet_to_talk","",false],
+ ["Café Niloufer","2026-08-07","Bangalore","Corporate","MRP packaged","sriram","sriram9950@gmail.com","98865 69950","Internal Reference","","","Promotions","Gokul","in_disc","Start from pop up counter, and based on that performance they want to look at permanent counters.",false],
+ ["Zephy By Qshot","2026-08-07","Delhi","Corporate","MRP packaged","Shivani V","shivani_v@theqshot.com","7358507998","Website","https://theqshot.com/","","Vending","Gokul","in_disc","Want to place products in all retail spaces with promotions.",false],
+ ["Aatral","2026-08-07","Bangalore","Corporate","MRP packaged","Priya","P2P@aatralfcp.com","97891 23463","Internal Reference","","","Sampling","Gokul","in_disc","Want to do sampling, then sales through pop up and retail space.",false],
+ ["Makanaka (Rem Organic)","2026-08-07","Bangalore","Corporate","MRP packaged","Aditi","Aditi.makharia@remorganics.com","8073468410","Website","","","Micro Market","Gokul","in_disc","Products are very premium, so they want to look at placing them in micro market.",false],
+ ["Hurrem's (prime foods)","2026-12-07","Bangalore","Corporate","Gifting","Keith Sequeira","keith@primefoods.org.in","9920559204","Website","","","Gifting","Gokul","in_disc","Looking for a gifting partner, passed on to Sayani. Confirm whether this should stay on your board.",true],
+ ["NoCap Foods","2026-12-07","Jaipur, Delhi, Bangalore","Corporate","MRP packaged","Kashvi S","kashvi@nocapfoods.com","9602772252","","https://nocapfoods.com/","","Retail Placement","Gokul","fm_todo","",false],
+ ["TeinPro By Randeep Hooda","2026-12-07","Gurgaon, Delhi, Noida, Chandigarh","Corporate","MRP packaged","Chinmay Barik","chinmaybarik@teinpro.com","8929960457","","https://www.teinpro.com","","","Gokul","yet_to_talk","",false]
+];
+const F=['brand','leadDate','location','intent','category','partner','email','phone','source','website','linkedin','requirement','poc','stage','remarks','review'];
+function seed(){const out=SEED.map((r,i)=>{const o={id:'l'+i+'_'+Date.now().toString(36)};F.forEach((k,j)=>o[k]=r[j]);o.docs={};XF.forEach(x=>o[x.k]='');return o;});migrate(out);return out;}
+function migrate(list){
+  let ch=false;
+  list.forEach(l=>{
+    XF.forEach(x=>{if(l[x.k]==null){l[x.k]='';ch=true;}});
+    if(!l.docs){l.docs={};ch=true;}
+    if(l.sheetNote==null){l.sheetNote='';ch=true;}
+    if(l.webNote==null){l.webNote='';ch=true;}
+    if('remarks' in l){                          // the old sheet column, always sheet context
+      const r=(l.remarks||'').trim();
+      if(r&&!l.sheetNote)l.sheetNote=r;
+      delete l.remarks;ch=true;
+    }
+    if(!Array.isArray(l.log)){l.log=[];ch=true;}
+    const keep=[];                               // the log holds only what Gokul typed
+    l.log.forEach(e=>{
+      if(e.kind==='import'){if(!l.sheetNote)l.sheetNote=e.text;ch=true;}
+      else if(e.kind==='web'){if(!l.webNote)l.webNote=e.text;ch=true;}
+      else keep.push(e);
+    });
+    if(keep.length!==l.log.length)l.log=keep;
+  });
+  return ch;
+}
+const KIND={move:'',note:'Update'};
+function entryLabel(e){
+  if(e.kind==='move'&&e.to) return `<span class="mv"><i style="background:${e.from?stageOf(e.from).color:'var(--bm)'}"></i>${e.from?esc(stageOf(e.from).name):'New'}<span class="ar">&rarr;</span><i style="background:${stageOf(e.to).color}"></i>${esc(stageOf(e.to).name)}</span>`;
+  return `<span class="mv">${esc(KIND[e.kind]||'Update')}</span>`;
+}
+function entryColor(e){return e.kind==='move'&&e.to?stageOf(e.to).color:'var(--bm)';}
+function latest(l){return (l.log&&l.log.length)?l.log[l.log.length-1]:null;}
+const today=()=>new Date().toISOString().slice(0,10);
+
+let LEADS=[], q='', fStage='', fReview=false, openId=null;
+let pendNote='', editLast=false, gateBad=false, pendMove=null;
+const noteVal=()=>{const a=$('f_movenote'),b=$('f_addnote');return ((a&&a.value)||(b&&b.value)||'').trim();};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stageOf=id=>STAGES.find(s=>s.id===id)||STAGES[0];
+const stageIdx=id=>Math.max(0,STAGES.findIndex(s=>s.id===id));
+const docCount=l=>DOCS.filter(d=>l.docs&&l.docs[d.k]).length;
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200);}
+
+async function load(quiet){
+  let raw=null;
+  try{const r=await STORE.get(KEY);raw=r&&r.value?r.value:null;}
+  catch(e){raw=null;}                                  // key absent, first run
+  let list=null;
+  if(raw){try{list=JSON.parse(raw);}catch(e){list=null;}}
+  if(!Array.isArray(list)){                            // absent or unreadable, seed
+    LEADS=seed();await save(true);
+  }else{                                               // an empty board stays empty
+    LEADS=list;
+    if(migrate(LEADS))await save(true);
+  }
+  render();
+  if(!quiet)toast('Up to date');
+}
+async function save(quiet){
+  try{
+    const r=await STORE.set(KEY,JSON.stringify(LEADS));
+    if(!r){toast('Could not save. Try again.');return false;}
+    if(!quiet)toast('Saved');
+    return true;
+  }catch(e){toast(STORE.mode==='memory'?'Not saved. This browser is blocking storage.':'Save failed. Try again.');return false;}
+}
+
+function visible(){
+  const s=q.trim().toLowerCase();
+  return LEADS.filter(l=>{
+    if(fReview&&!l.review)return false;
+    if(fStage&&l.stage!==fStage)return false;
+    if(!s)return true;
+    return [l.brand,l.location,l.category,l.partner,l.email,l.requirement,l.intent,l.source,l.sheetNote,l.webNote,...(l.log||[]).map(e=>e.text),...XF.map(x=>l[x.k])].join(' ').toLowerCase().includes(s);
+  });
+}
+
+function lgCell(st,n){
+  return `<button class="lg ${fStage===st.id?'on':''} ${n?'':'zero'}" data-seg="${st.id}" style="--sc:${st.color}"
+    title="${esc(st.name)}: ${n}">
+    <div class="n">${n}</div>
+    <div class="t">${esc(st.name)}</div>
+  </button>`;
+}
+
+function render(){
+  const V=visible();
+  const cnt=id=>LEADS.filter(l=>l.stage===id).length;
+  const rev=LEADS.filter(l=>l.review).length;
+  const dead=cnt('dead'), active=LEADS.length-dead;
+  const live=STAGES.filter(s=>s.id!=='dead');
+
+  $('app').innerHTML=`
+  <div class="mast">
+    <div class="mark">
+      <img class="logo" src="data:image/png;base64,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" alt="SmartQ" width="179" height="52">
+      <div class="rule"></div>
+      <div>
+        <h1>Brand Partnership Pipeline</h1>
+      </div>
+    </div>
+    <div class="acts">
+      <button class="btn btn-g btn-sm" id="bExp">Export CSV</button>
+      <button class="btn btn-g btn-sm" id="bReset">Reset</button>
+      <button class="btn btn-s btn-sm" id="bWeb">Paste website request</button>
+      <button class="btn btn-p" id="bAdd">Add lead</button>
+    </div>
+  </div>
+
+  <div class="ov">
+    <div class="ov-head">
+      <div class="ov-read">
+        <span class="big num">${active}</span>
+        <span class="cap">leads in play</span>
+        <span class="dot"></span>
+        <span class="mut"><span class="num">${LEADS.length}</span> tracked, <span class="num">${dead}</span> dead</span>
+      </div>
+      <div class="eyebrow">${fStage?'Showing '+esc(stageOf(fStage).name)+'. Click again to clear.':'Click a stage to filter the board'}</div>
+    </div>
+
+    <div class="track">
+      ${live.filter(st=>cnt(st.id)>0).map(st=>`<i style="--sc:${st.color};flex-grow:${cnt(st.id)}" class="${fStage?(fStage===st.id?'on':'dim'):''}"></i>`).join('')}
+    </div>
+
+    <div class="legend">
+      ${live.map(st=>lgCell(st,cnt(st.id))).join('')}
+      <div class="lg-rule"></div>
+      ${lgCell(STAGES.find(x=>x.id==='dead'),dead)}
+    </div>
+  </div>
+
+  <div class="bar2">
+    <div class="srch">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="q" placeholder="Search brand, contact, city, requirement" value="${esc(q)}">
+    </div>
+    <button class="pill ${fReview?'on':''}" id="fr">Needs review <span class="b num">${rev}</span></button>
+    <div class="grow"></div>
+    <span class="shown"><span class="num">${V.length}</span> of <span class="num">${LEADS.length}</span> shown</span>
+    ${STORE.mode==='shared'?'':`<span class="where" title="${STORE.mode==='device'?'This build keeps data in this browser only. It is not shared with anyone and will not follow you to another device.':'Storage is blocked, so nothing will survive a refresh.'}">${STORE.mode==='device'?'Saved on this device only':'Not being saved'}</span>`}
+  </div>
+
+  ${LEADS.length?'':`<div class="ov" style="text-align:center;padding:40px 20px">
+    <div style="font-size:15px;font-weight:700;margin-bottom:4px">No leads on the board</div>
+    <div style="font-size:13px;color:var(--t3);margin-bottom:16px">Add one, paste a website request, or bring back the 33 from your sheet.</div>
+    <button class="btn btn-s btn-sm" id="bSeed">Load the 33 leads from your sheet</button>
+  </div>`}
+
+  <div class="board" id="board" ${LEADS.length?'':'hidden'}>
+    ${STAGES.map(st=>{
+      const list=V.filter(l=>l.stage===st.id);
+      return `<div class="col" data-stage="${st.id}" style="--sc:${st.color}">
+        <div class="chead">
+          <div class="ctitle">${esc(st.name)}</div>
+          <div class="cnum num">${list.length}</div>
+        </div>
+        <div class="cards" data-stage="${st.id}">
+          ${list.length?list.map(l=>cardHTML(l,st)).join(''):`<div class="none">${q||fReview?'Nothing matches here':'Drop a lead here'}</div>`}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+
+  const qi=$('q');
+  qi.oninput=e=>{q=e.target.value;const p=e.target.selectionStart;render();const el=$('q');el.focus();el.setSelectionRange(p,p);};
+  $('fr').onclick=()=>{fReview=!fReview;render();};
+  document.querySelectorAll('.lg').forEach(b=>b.onclick=()=>{fStage=fStage===b.dataset.seg?'':b.dataset.seg;render();});
+  $('bAdd').onclick=addLead;
+  $('bWeb').onclick=pasteModal;
+  $('bExp').onclick=exportCSV;
+  $('bReset').onclick=reset;
+  if($('bSeed'))$('bSeed').onclick=async()=>{LEADS=seed();render();await save();};
+  wire();
+}
+
+function cardHTML(l,st){
+  const chips=[];
+  if(l.source==='Website')chips.push('<span class="chip c-y">Website request</span>');
+  if(l.category)chips.push(`<span class="chip c-b">${esc(l.category)}</span>`);
+  if(l.requirement)chips.push(`<span class="chip c-p">${esc(l.requirement)}</span>`);
+  let docs='';
+  if(l.stage==='onboarding'){
+    const c=docCount(l);
+    docs=`<div class="pips">${DOCS.map((d,i)=>`<i class="${i<c?'f':''}"></i>`).join('')}</div>
+          <div class="pipl">${c} of ${DOCS.length} documents in</div>`;
+  }
+  const bits=[l.location||'No location',l.leadDate].filter(Boolean).map(esc).join(' &middot; ');
+  const le=latest(l);
+  const clip=t=>esc(t.length>84?t.slice(0,84)+'\u2026':t);
+  const upd=le
+    ? `<div class="cupd"><span class="w">${esc(le.ts||'no date')}</span>${clip(le.text)}</div>`
+    : (l.webNote||l.sheetNote)
+      ? `<div class="cupd ctxonly"><span class="w">${l.webNote?'Website enquiry':'From your sheet'}</span>${clip(l.webNote||l.sheetNote)}</div>`
+      : '';
+  return `<div class="card" draggable="true" tabindex="0" role="button" aria-label="${esc(l.brand||'Untitled lead')}, ${esc(st.name)}" data-id="${l.id}">
+    <div class="cname">${esc(l.brand||'Untitled lead')}</div>
+    <div class="cmeta">${bits}</div>
+    ${l.partner?`<div class="cperson">${esc(l.partner)}</div>`:''}
+    ${chips.length?`<div class="chips">${chips.join('')}</div>`:''}
+    ${upd}
+    ${docs}
+    ${l.review?'<div class="flag"><i>!</i>Needs your review</div>':''}
+  </div>`;
+}
+
+function wire(){
+  let drag=null;
+  document.querySelectorAll('.card').forEach(c=>{
+    c.onclick=()=>openDrawer(c.dataset.id);
+    c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDrawer(c.dataset.id);}};
+    c.ondragstart=e=>{drag=c.dataset.id;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';};
+    c.ondragend=()=>{drag=null;c.classList.remove('dragging');
+      document.querySelectorAll('.col').forEach(x=>x.classList.remove('over'));};
+  });
+  document.querySelectorAll('.col').forEach(col=>{
+    col.ondragover=e=>{e.preventDefault();col.classList.add('over');};
+    col.ondragleave=()=>col.classList.remove('over');
+    col.ondrop=e=>{
+      e.preventDefault();col.classList.remove('over');
+      const id=drag, to=col.dataset.stage;drag=null;
+      if(!id)return;
+      const l=LEADS.find(x=>x.id===id);
+      if(l&&l.stage!==to)moveModal(id,to);     // nothing commits until the note is written
+    };
+  });
+}
+
+/* ---- Website request intake ---------------------------------------------
+   Pasted form text is walked line by line. A line that matches a known form
+   label starts a new field; every line after it is captured as that field's
+   value until the next label appears. Handles "Label: value" on one line too. */
+function parseWebRequest(txt){
+  const lines=String(txt||'').replace(/\r/g,'').split('\n');
+  const out={}, byLabel={};WEB_MAP.forEach(([lab,key])=>byLabel[lab]=key);
+  let cur=null, buf=[];
+  const flush=()=>{if(cur){const v=buf.join('\n').trim();if(v)out[cur]=v;}buf=[];};
+  for(const raw of lines){
+    const line=raw.trim();
+    const key=byLabel[norm(line)];
+    if(key){flush();cur=key;continue;}
+    const ci=line.indexOf(':');
+    if(ci>0){
+      const k2=byLabel[norm(line.slice(0,ci))];
+      if(k2){flush();cur=k2;buf=[line.slice(ci+1).trim()];continue;}
+    }
+    if(cur)buf.push(raw);
+  }
+  flush();
+  return out;
+}
+
+function pasteModal(){
+  $('drawer').innerHTML=`
+  <div class="dhead">
+    <div><h2>Paste website request</h2><div class="sub">Drop in the whole enquiry, labels and all</div></div>
+    <button class="x" id="dx">&times;</button>
+  </div>
+  <div class="dbody">
+    <div class="banner b-info">Paste the form exactly as it arrives. It lands in <b>Yet to talk</b> with source set to Website and today's date, and the enquiry is filed as read-only context. Nothing is ticked on the onboarding checklist, since a brand claiming FSSAI is not the same as the certificate reaching you.</div>
+    <div class="fld">
+      <textarea id="wr" style="min-height:290px;font-size:13px" placeholder="Name&#10;Kartik Kathuria&#10;Contact Email address&#10;kartik@example.com&#10;Company/ Organization name&#10;..."></textarea>
+    </div>
+    <div id="wprev"></div>
+  </div>
+  <div class="dfoot">
+    <button class="btn btn-g btn-sm" id="dcan">Cancel</button>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-s btn-sm" id="wchk">Preview</button>
+      <button class="btn btn-p btn-sm" id="wadd">Create lead</button>
+    </div>
+  </div>`;
+  $('drawer').classList.add('on');$('scrim').classList.add('on');openId='__paste__';
+  $('dx').onclick=$('dcan').onclick=$('scrim').onclick=closeDrawer;
+
+  const LBL={brand:'Brand name',partner:'Partner name',email:'Email',phone:'Phone',category:'Category',location:'Location',remarks:'Their request',certifications:'Certifications claimed',serviceModel:'Service model',capacity:'Serving capacity',multiCity:'Multi-city presence',clientele:'Existing clientele'};
+  const dupOf=p=>{
+    const bn=norm(p.brand), em=(p.email||'').trim().toLowerCase();
+    return LEADS.find(l=>(bn&&norm(l.brand)===bn)||(em&&(l.email||'').trim().toLowerCase()===em));
+  };
+  const preview=()=>{
+    const p=parseWebRequest($('wr').value), keys=Object.keys(p);
+    const d=keys.length?dupOf(p):null;
+    $('wprev').innerHTML=(d?`<div class="banner b-warn"><b>Already on the board.</b> ${esc(d.brand)} sits in ${esc(stageOf(d.stage).name)}. Adding this makes a second copy. Close this and open the existing lead if you meant to update it.</div>`:'')+
+      (keys.length
+      ? `<div class="sect"><span>Detected ${keys.length} field${keys.length>1?'s':''}</span></div>`+
+        keys.map(k=>`<div class="fld"><label>${LBL[k]||k}</label><div style="font-size:13px;line-height:20px;background:var(--page);border:1px solid var(--bl);border-radius:var(--r-in);padding:7px 10px;white-space:pre-wrap">${esc(p[k])}</div></div>`).join('')
+      : '<div class="banner b-warn">Nothing recognised yet. Check the labels match the website form.</div>');
+    $('wadd').textContent=d?'Add second copy':'Create lead';
+    return p;
+  };
+  $('wchk').onclick=preview;
+  $('wadd').onclick=async()=>{
+    const p=preview();
+    if(!Object.keys(p).length){toast('Nothing to import');return;}
+    const l={id:'w_'+Date.now().toString(36),stage:'yet_to_talk',docs:{},review:false,
+      source:'Website',poc:'Gokul',leadDate:today(),
+      intent:'',requirement:'',website:'',linkedin:'',log:[],sheetNote:'',webNote:''};
+    ['brand','partner','email','phone','category','location'].forEach(k=>l[k]=p[k]||'');
+    XF.forEach(x=>l[x.k]=p[x.k]||'');
+    l.webNote=(p.remarks||'').trim();          // context, never an update
+    if(!l.brand){l.brand=l.partner||'Untitled website request';l.review=true;}
+    LEADS.unshift(l);
+    closeDrawer();render();await save();
+    toast(l.brand+' added to Yet to talk');
+  };
+}
+
+function moveModal(id,to,bad){
+  const l=LEADS.find(x=>x.id===id);if(!l)return;
+  pendMove={id:id,to:to};
+  const from=l.stage;
+  $('drawer').innerHTML=`
+  <div class="dhead">
+    <div><h2>${esc(l.brand||'Untitled lead')}</h2>
+      <div class="st" style="--sc:${stageOf(to).color}"><i></i>Moving to ${esc(stageOf(to).name)}</div></div>
+    <button class="x" id="dx">&times;</button>
+  </div>
+  <div class="dbody">
+    <div class="req ${bad?'bad':''}">
+      <div class="h">This move needs an update</div>
+      <div class="m"><span class="mv"><i style="background:${stageOf(from).color}"></i>${esc(stageOf(from).name)}<span class="ar">&rarr;</span><i style="background:${stageOf(to).color}"></i>${esc(stageOf(to).name)}</span></div>
+      <textarea id="mvnote" placeholder="${to==='dead'?'Why is this dead? Record the reason.':'What happened, what was agreed, what is next'}">${esc(pendNote)}</textarea>
+    </div>
+    <div class="hint">The card stays where it is until you save this.</div>
+  </div>
+  <div class="dfoot">
+    <button class="btn btn-g btn-sm" id="mvcan">Cancel move</button>
+    <button class="btn btn-p btn-sm" id="mvok">Save and move</button>
+  </div>`;
+  $('drawer').classList.add('on');$('scrim').classList.add('on');openId='__move__';
+  $('mvnote').focus();
+  const bail=()=>{pendMove=null;pendNote='';closeDrawer();render();};
+  $('dx').onclick=$('mvcan').onclick=$('scrim').onclick=bail;
+  $('mvok').onclick=async()=>{
+    const t=($('mvnote').value||'').trim();
+    if(!t){pendNote='';moveModal(id,to,true);$('mvnote').focus();return toast('An update is required to move this lead');}
+    const live=LEADS.find(x=>x.id===id);if(!live)return bail();
+    const f=live.stage;live.stage=to;
+    live.log=(live.log||[]).concat({ts:today(),from:f,to:to,text:t,kind:'move'});
+    pendMove=null;pendNote='';closeDrawer();render();await save();
+    toast(live.brand+' moved to '+stageOf(to).name);
+  };
+}
+
+function openDrawer(id,work){
+  const lead=LEADS.find(x=>x.id===id);if(!lead)return;
+  const l=work||Object.assign({},lead,{docs:Object.assign({},lead.docs||{}),log:(lead.log||[]).slice()});
+  if(!work){pendNote='';editLast=false;gateBad=false;}
+  const moved=l.stage!==lead.stage;
+  openId=id;
+  $('drawer').innerHTML=`
+  <div class="dhead">
+    <div><h2>${esc(l.brand||'Untitled lead')}</h2><div class="st" style="--sc:${stageOf(l.stage).color}"><i></i>${esc(stageOf(l.stage).name)}</div></div>
+    <button class="x" id="dx">&times;</button>
+  </div>
+  <div class="dbody">
+    ${l.review?`<div class="banner b-warn"><b>Needs your review.</b> The stage could not be read off your sheet with confidence. See Context below for the detail.</div>`:''}
+    <div class="sect"><span>Stage</span></div>
+    <div class="fld"><select id="f_stage">${STAGES.map(s=>`<option value="${s.id}"${l.stage===s.id?' selected':''}>${s.name}</option>`).join('')}</select></div>
+    <label class="chk" style="margin-bottom:4px"><input type="checkbox" id="f_review" ${l.review?'checked':''}> Flag as needing review</label>
+
+    <div class="sect"><span>Brand</span></div>
+    <div class="fld"><label>Brand name</label><input type="text" id="f_brand" value="${esc(l.brand)}"></div>
+    <div class="g2">
+      <div class="fld"><label>Lead date</label><input type="text" id="f_leadDate" value="${esc(l.leadDate)}"></div>
+      <div class="fld"><label>Category</label><input type="text" id="f_category" value="${esc(l.category)}"></div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label>Location</label><input type="text" id="f_location" value="${esc(l.location)}"></div>
+      <div class="fld"><label>Intent</label><input type="text" id="f_intent" value="${esc(l.intent)}"></div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label>Requirement</label><input type="text" id="f_requirement" value="${esc(l.requirement)}"></div>
+      <div class="fld"><label>Source</label><input type="text" id="f_source" value="${esc(l.source)}"></div>
+    </div>
+
+    <div class="sect"><span>Contact</span></div>
+    <div class="g2">
+      <div class="fld"><label>Partner name</label><input type="text" id="f_partner" value="${esc(l.partner)}"></div>
+      <div class="fld"><label>Marketing POC</label><input type="text" id="f_poc" value="${esc(l.poc)}"></div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label>Email</label><input type="text" id="f_email" value="${esc(l.email)}"></div>
+      <div class="fld"><label>Phone</label><input type="text" id="f_phone" value="${esc(l.phone)}"></div>
+    </div>
+    <div class="fld"><label>Company website</label><input type="text" id="f_website" value="${esc(l.website)}"></div>
+    <div class="fld"><label>LinkedIn URL</label><input type="text" id="f_linkedin" value="${esc(l.linkedin)}"></div>
+
+    <div class="sect"><span>Company profile</span></div>
+    <div class="fld"><label>Certifications claimed</label><input type="text" id="f_certifications" value="${esc(l.certifications)}">
+      <div class="hint">What the brand says it holds. Separate from the onboarding checklist below.</div></div>
+    <div class="g2">
+      <div class="fld"><label>Service model</label><input type="text" id="f_serviceModel" value="${esc(l.serviceModel)}"></div>
+      <div class="fld"><label>Serving capacity</label><input type="text" id="f_capacity" value="${esc(l.capacity)}"></div>
+    </div>
+    <div class="fld"><label>Multi-city presence</label><input type="text" id="f_multiCity" value="${esc(l.multiCity)}"></div>
+    <div class="fld"><label>Existing clientele</label><input type="text" id="f_clientele" value="${esc(l.clientele)}"></div>
+
+    ${(l.sheetNote||l.webNote)?`<div class="sect"><span>Context</span></div>
+      ${l.webNote?`<div class="ctx"><div class="k">Their website enquiry <b>read only</b></div><div class="v">${esc(l.webNote)}</div></div>`:''}
+      ${l.sheetNote?`<div class="ctx"><div class="k">From your sheet <b>read only</b></div><div class="v">${esc(l.sheetNote)}</div></div>`:''}`:''}
+
+    <div class="sect"><span>Updates</span></div>
+    ${moved?`<div class="req ${gateBad?'bad':''}" id="reqBox">
+      <div class="h">This move needs an update</div>
+      <div class="m">${esc(stageOf(lead.stage).name)} &rarr; ${esc(l.stage===''?'':stageOf(l.stage).name)}. Say what changed before you save.</div>
+      <textarea id="f_movenote" placeholder="${l.stage==='dead'?'Why is this dead? Record the reason.':'What happened, what was agreed, what is next'}">${esc(pendNote)}</textarea>
+    </div>`:''}
+    <div class="log">
+      ${(l.log&&l.log.length)?l.log.slice().reverse().map((e,ri)=>{
+        const isLast=ri===0;
+        return `<div class="lrow"><div class="pin" style="--sc:${entryColor(e)}"></div>
+          <div>
+            <div class="lmeta">${entryLabel(e)}<span class="lwhen">${esc(e.ts||'no date')}</span>
+              ${isLast&&!editLast?'<button class="ledit" id="bEditLast">Edit</button>':''}</div>
+            ${isLast&&editLast
+              ? `<textarea id="f_editlast">${esc(e.text)}</textarea><div class="hint">Only the newest update can be edited.</div>`
+              : `<div class="ltext">${esc(e.text)}</div>`}
+          </div></div>`;
+      }).join(''):'<div class="logempty">Nothing logged yet.</div>'}
+    </div>
+    ${moved?'':`<div class="addbox">
+      <textarea id="f_addnote" placeholder="Add an update without changing the stage">${esc(pendNote)}</textarea>
+      <div class="r"><button class="btn btn-s btn-sm" id="bAddNote">Add update</button></div>
+    </div>`}
+
+    <div class="sect"><span>Onboarding documents</span></div>
+    ${l.stage==='onboarding'?`
+      <div class="docbox">
+        <div style="font-size:12px;font-weight:600;color:#B98001;margin-bottom:6px">Collect all applicable documents from the brand</div>
+        ${DOCS.map(d=>`<div class="docrow">
+          <input type="checkbox" id="d_${d.k}" ${l.docs&&l.docs[d.k]?'checked':''}>
+          <label for="d_${d.k}">${d.n}${d.note?`<span class="note">${d.note}</span>`:''}</label>
+        </div>`).join('')}
+      </div>`
+    :`<div class="banner b-info">Move this lead to <b>Onboarding initiated</b> to open the document checklist.</div>`}
+  </div>
+  <div class="dfoot">
+    <button class="btn btn-d btn-sm" id="ddel">Delete lead</button>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-g btn-sm" id="dcan">Cancel</button>
+      <button class="btn btn-p btn-sm" id="dsav">${moved?'Save and log the move':'Save changes'}</button>
+    </div>
+  </div>`;
+
+  $('drawer').classList.add('on');$('scrim').classList.add('on');
+  $('dx').onclick=$('dcan').onclick=$('scrim').onclick=dismiss;
+  $('f_stage').onchange=()=>{pendNote=noteVal();gateBad=false;openDrawer(id,collect(l));};
+  if($('bEditLast'))$('bEditLast').onclick=()=>{pendNote=noteVal();editLast=true;openDrawer(id,collect(l));};
+  if($('bAddNote'))$('bAddNote').onclick=async()=>{
+    const t=($('f_addnote').value||'').trim();
+    if(!t){gateBad=true;$('f_addnote').focus();return toast('Write the update first');}
+    const live=LEADS.find(x=>x.id===id);if(!live)return;
+    Object.assign(live,collect(l));
+    live.log=(live.log||[]).concat({ts:today(),from:null,to:null,text:t,kind:'note'});
+    pendNote='';editLast=false;
+    render();await save();openDrawer(id);
+  };
+  $('ddel').onclick=async()=>{
+    if(!confirm('Delete '+(l.brand||'this lead')+' permanently?'+(STORE.mode==='shared'?' Anyone else on this board loses it too.':'')))return;
+    LEADS=LEADS.filter(x=>x.id!==id);closeDrawer();render();await save();
+  };
+  $('dsav').onclick=async()=>{
+    const live=LEADS.find(x=>x.id===id);
+    if(!live){toast('That lead is no longer here');dismiss();return;}
+    if(moved){
+      const t=(($('f_movenote')||{}).value||'').trim();
+      if(!t){gateBad=true;pendNote='';openDrawer(id,collect(l));
+        $('f_movenote').focus();return toast('An update is required to move this lead');}
+    }
+    const from=live.stage;
+    Object.assign(live,collect(l));
+    if(moved)live.log=(live.log||[]).concat({ts:today(),from:from,to:live.stage,text:($('f_movenote').value||'').trim(),kind:'move'});
+    pendNote='';editLast=false;gateBad=false;
+    closeDrawer();render();await save();
+  };
+}
+function collect(base){
+  const g=k=>{const e=$('f_'+k);return e?e.value:'';};
+  const o=Object.assign({},base||{});
+  ['brand','leadDate','location','intent','category','partner','email','phone','source','website','linkedin','requirement','poc','stage'].forEach(k=>o[k]=g(k));
+  o.log=((base&&base.log)||[]).slice();
+  const el=$('f_editlast');
+  if(el&&o.log.length){o.log[o.log.length-1]=Object.assign({},o.log[o.log.length-1],{text:el.value.trim()||o.log[o.log.length-1].text});}
+  XF.forEach(x=>o[x.k]=g(x.k));
+  o.review=$('f_review').checked;
+  if($('d_'+DOCS[0].k)){                       // checklist on screen, read it
+    o.docs={};DOCS.forEach(d=>{const e=$('d_'+d.k);if(e&&e.checked)o.docs[d.k]=true;});
+  }else{                                        // not on screen, carry it through untouched
+    o.docs=Object.assign({},(base&&base.docs)||{});
+  }
+  return o;
+}
+function closeDrawer(){$('drawer').classList.remove('on');$('scrim').classList.remove('on');openId=null;}
+function dismiss(){closeDrawer();render();}
+
+async function addLead(){
+  const l={id:'n_'+Date.now().toString(36),stage:'yet_to_talk',docs:{},review:false};
+  ['brand','leadDate','location','intent','category','partner','email','phone','source','website','linkedin','requirement'].forEach(k=>l[k]='');
+  l.log=[];
+  XF.forEach(x=>l[x.k]='');
+  l.brand='New lead';l.poc='Gokul';
+  l.leadDate=new Date().toISOString().slice(0,10);
+  LEADS.unshift(l);render();await save(true);openDrawer(l.id);$('f_brand').select();
+}
+
+function exportCSV(){
+  const head=['Brand Name','Lead Date','Location','Intent','Category','Partner Name','Email Id','Phone Number','Source','Company website','Linkedin URL','Requirement','Marketing POC','Stage','From your sheet','Website enquiry','Updates','Last update on','Latest update','Update history','Needs review','Certifications claimed','Service model','Serving capacity','Multi-city presence','Existing clientele','GST','FSSAI','Cancelled cheque','Aadhaar'];
+  const qt=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=LEADS.map(l=>[l.brand,l.leadDate,l.location,l.intent,l.category,l.partner,l.email,l.phone,l.source,l.website,l.linkedin,l.requirement,l.poc,stageOf(l.stage).name,l.sheetNote||'',l.webNote||'',(l.log||[]).length,(latest(l)||{}).ts||'',(latest(l)||{}).text||'',(l.log||[]).map(e=>[e.ts||'no date',e.kind==='move'?stageOf(e.from||'yet_to_talk').name+' -> '+stageOf(e.to).name:'Update',e.text].join(' | ')).join('\n'),l.review?'Yes':'',...XF.map(x=>l[x.k]||''),...DOCS.map(d=>l.docs&&l.docs[d.k]?'Received':'Pending')]);
+  const csv=[head.map(qt).join(','),...rows.map(r=>r.map(qt).join(','))].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='SmartQ_Brand_Leads_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();toast('CSV downloaded');
+}
+
+async function reset(){
+  const who=STORE.mode==='shared'?', for you and anyone else on this board,':'';
+  if(!confirm('This wipes every edit'+who+' and reloads the 33 leads from your original sheet. Continue?'))return;
+  LEADS=seed();render();await save();
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId)closeDrawer();});
+load(true);
+</script>
+</body>
+</html>
