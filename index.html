@@ -179,6 +179,13 @@
   .ctx{background:var(--page);border:1px solid var(--bl);border-left:3px solid var(--bm);border-radius:var(--r-in);padding:9px 12px;margin-bottom:10px}
   .ctx .k{font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);display:flex;align-items:center;gap:6px;margin-bottom:4px}
   .ctx .k b{font-weight:700;color:var(--bm);font-size:9px;border:1px solid var(--border-medium,var(--bm));border-radius:3px;padding:0 4px;letter-spacing:.04em}
+  .ro{font-size:13px;line-height:20px;background:var(--page);border:1px solid var(--bl);border-radius:var(--r-in);padding:8px 11px;white-space:pre-wrap;word-break:break-word}
+  .ctx.raw{padding:0}
+  .ctx.raw summary{cursor:pointer;padding:9px 12px;list-style:none}
+  .ctx.raw summary::-webkit-details-marker{display:none}
+  .ctx.raw summary:before{content:"\25B8";color:var(--t3);font-size:10px;margin-right:6px;display:inline-block;transition:transform .15s}
+  .ctx.raw[open] summary:before{transform:rotate(90deg)}
+  .ctx.raw .v{padding:0 12px 11px;max-height:260px;overflow:auto}
   .ctx .v{font-size:13px;line-height:20px;color:var(--t2);white-space:pre-wrap;word-break:break-word}
   .log{display:flex;flex-direction:column;gap:0}
   .lrow{display:grid;grid-template-columns:9px 1fr;gap:11px;padding:0 0 14px;position:relative}
@@ -268,22 +275,34 @@ const XF=[
  {k:'multiCity',     n:'Multi-city presence'},
  {k:'clientele',     n:'Existing clientele'}
 ];
-const WEB_MAP=[
- ['name','partner'],
- ['contact email address','email'],
- ['contact number','phone'],
- ['company organization name','brand'],
- ['category of f&b capabilities','category'],
- ['certifications you have','certifications'],
- ['service model','serviceModel'],
- ['serving capacity','capacity'],
- ['do you have presence across multiple cities','multiCity'],
- ['mention all locations you are present in','location'],
- ['existing clientele','clientele'],
- ['describe your request here','remarks']
+/* Web form labels. The site form has changed shape before and will again, so
+   every field carries synonyms, matching is done on a normalised string, and
+   anything unrecognised is still captured rather than dropped.
+   long:true means the answer may run over several lines. */
+const LABELS=[
+ {key:'brand',  long:false, names:['Company/ Brand name','Company/ Organization name','Company / Organisation name','Company name','Organisation name','Organization name','Brand name','Company','Brand']},
+ {key:'partner',long:false, names:['Name','Your name','Full name','Contact name','Contact person','Point of contact']},
+ {key:'email',  long:false, names:['Contact Email address','Email address','Email id','Email ID','Email','Contact email','Work email','Business email']},
+ {key:'phone',  long:false, names:['Contact Number','Phone number','Phone','Mobile number','Mobile','Contact phone','Whatsapp number','Contact']},
+ {key:'website',long:false, names:['Website Link','Website link','Company website','Website URL','Website','URL','Web site','Site']},
+ {key:'location',long:false,names:['Locations you are present in','Mention all locations you are present in','Locations present in','Cities you are present in','Locations','Location','Cities','City','Present in','Geography']},
+ {key:'category',long:false,names:['Category of MRP items','Category of F&B capabilities','Product category','Categories','Category']},
+ {key:'serviceModel',long:false,names:['Select your brand offerings','Service Model','Service model','Offering type','Model']},
+ {key:'requirement',long:true,names:['Your expectations from partnership with SmartQ','Expectations from partnership with SmartQ','Partnership expectations','What are you looking for','Expectations','Requirement','Requirements','Looking for']},
+ {key:'source', long:false, names:['How did you hear about us','How did you hear about us?','How you heard about us','Referral source','Source','Lead source']},
+ {key:'certifications',long:false,names:['Certifications you have','Certifications','Certificates','Licenses','Licences']},
+ {key:'capacity',long:false,names:['Serving capacity','Capacity','Daily capacity','Production capacity']},
+ {key:'multiCity',long:false,names:['Do you have presence across multiple cities','Presence across multiple cities','Multiple cities','Multi city presence','Pan India presence']},
+ {key:'clientele',long:false,names:['Existing clientele','Current clients','Existing clients','Clientele','Clients']},
+ {key:'webNote',long:true, names:['Describe your request here','Describe your request','Your request','Tell us more','Additional information','Anything else','Message','Comments','Remarks','Notes']},
+ /* no field of their own, so these are filed under Other form details */
+ {key:'_other',long:true,  names:['Describe your brand offerings','Describe your offerings','Product description']},
+ {key:'_other',long:false, names:['Price range of MRP items','Price range','Price point','Pricing','MRP range']}
 ];
-const norm=s=>String(s||'').toLowerCase().replace(/[:/*?.,\-_]/g,' ').replace(/\s+/g,' ').trim();
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/^\s*\d+\s+/,'').replace(/\s+(required|optional)\s*$/,'').replace(/\s+/g,' ').trim();
+const LOOKUP=(()=>{const m={};LABELS.forEach(d=>d.names.forEach(n=>{const k=norm(n);if(!(k in m))m[k]={key:d.key,long:d.long};}));return m;})();
 const DOCS=[
+
  {k:'gst',    n:'GST Certificate', note:''},
  {k:'fssai',  n:'FSSAI Certificate', note:''},
  {k:'cheque', n:'Cancelled cheque', note:'Must carry the trade name'},
@@ -337,6 +356,8 @@ function migrate(list){
     if(!l.docs){l.docs={};ch=true;}
     if(l.sheetNote==null){l.sheetNote='';ch=true;}
     if(l.webNote==null){l.webNote='';ch=true;}
+    if(l.otherForm==null){l.otherForm='';ch=true;}
+    if(l.rawForm==null){l.rawForm='';ch=true;}
     if('remarks' in l){                          // the old sheet column, always sheet context
       const r=(l.remarks||'').trim();
       if(r&&!l.sheetNote)l.sheetNote=r;
@@ -404,7 +425,7 @@ function visible(){
     if(fReview&&!l.review)return false;
     if(fStage&&l.stage!==fStage)return false;
     if(!s)return true;
-    return [l.brand,l.location,l.category,l.partner,l.email,l.requirement,l.intent,l.source,l.sheetNote,l.webNote,...(l.log||[]).map(e=>e.text),...XF.map(x=>l[x.k])].join(' ').toLowerCase().includes(s);
+    return [l.brand,l.location,l.category,l.partner,l.email,l.requirement,l.intent,l.source,l.sheetNote,l.webNote,l.otherForm,...(l.log||[]).map(e=>e.text),...XF.map(x=>l[x.k])].join(' ').toLowerCase().includes(s);
   });
 }
 
@@ -564,22 +585,59 @@ function wire(){
    value until the next label appears. Handles "Label: value" on one line too. */
 function parseWebRequest(txt){
   const lines=String(txt||'').replace(/\r/g,'').split('\n');
-  const out={}, byLabel={};WEB_MAP.forEach(([lab,key])=>byLabel[lab]=key);
+  const out={_other:[], _orphan:[]};
   let cur=null, buf=[];
-  const flush=()=>{if(cur){const v=buf.join('\n').trim();if(v)out[cur]=v;}buf=[];};
-  for(const raw of lines){
-    const line=raw.trim();
-    const key=byLabel[norm(line)];
-    if(key){flush();cur=key;continue;}
-    const ci=line.indexOf(':');
-    if(ci>0){
-      const k2=byLabel[norm(line.slice(0,ci))];
-      if(k2){flush();cur=k2;buf=[line.slice(ci+1).trim()];continue;}
+
+  const labelAt=line=>{
+    const hit=LOOKUP[norm(line)];
+    if(hit)return {key:hit.key,long:hit.long,label:line.replace(/\s*[:?*]+\s*$/,'').trim()};
+    // an unfamiliar question or "Something:" line is still a label, just not one we map
+    if(/[?:]\s*$/.test(line)&&line.length<=90&&norm(line))
+      return {key:'_other',long:false,label:line.replace(/\s*[:?*]+\s*$/,'').trim()};
+    return null;
+  };
+  const flush=()=>{
+    if(cur){
+      const v=buf.join('\n').replace(/\s+$/,'').trim();
+      if(v){
+        if(cur.key==='_other')out._other.push({label:cur.label,value:v});
+        else if(out[cur.key]===undefined)out[cur.key]=v;
+        else out._other.push({label:cur.label,value:v});   // same field answered twice
+      }
     }
-    if(cur)buf.push(raw);
+    buf=[];
+  };
+
+  for(const rawline of lines){
+    const line=rawline.trim();
+    if(!line){if(cur&&cur.long&&buf.length)buf.push('');continue;}
+
+    let lab=labelAt(line), inline=null;
+    if(!lab){                                              // "Label: value" on one line
+      const ci=line.indexOf(':');
+      if(ci>0){
+        const hit=LOOKUP[norm(line.slice(0,ci))];
+        if(hit){lab={key:hit.key,long:hit.long,label:line.slice(0,ci).trim()};inline=line.slice(ci+1).trim();}
+      }
+    }
+    if(lab){flush();cur=lab;buf=inline?[inline]:[];continue;}
+
+    if(!cur){out._orphan.push(rawline);continue;}           // text before any label
+    if(cur.long)buf.push(rawline);
+    else if(!buf.length)buf=[rawline];                      // short answers take one line
+    else out._orphan.push(rawline);                         // anything extra is kept, not eaten
   }
   flush();
   return out;
+}
+
+/* Everything the parser could not place, rendered as one read-only block so a
+   changed form never loses data. */
+function otherText(o){
+  const parts=(o._other||[]).map(x=>x.label+'\n'+x.value);
+  const orph=(o._orphan||[]).map(l=>l.trim()).filter(Boolean);
+  if(orph.length)parts.push('Unlabelled lines\n'+orph.join('\n'));
+  return parts.join('\n\n');
 }
 
 function pasteModal(){
@@ -589,7 +647,7 @@ function pasteModal(){
     <button class="x" id="dx">&times;</button>
   </div>
   <div class="dbody">
-    <div class="banner b-info">Paste the form exactly as it arrives. It lands in <b>Yet to talk</b> with source set to Website and today's date, and the enquiry is filed as read-only context. Nothing is ticked on the onboarding checklist, since a brand claiming FSSAI is not the same as the certificate reaching you.</div>
+    <div class="banner b-info">Paste the form exactly as it arrives. It lands in <b>Yet to talk</b> with source set to Website and today's date, the recognised labels fill the fields, and anything else is filed as read-only context. Different form versions are fine. Nothing is ticked on the onboarding checklist, since a brand claiming FSSAI is not the same as the certificate reaching you.</div>
     <div class="fld">
       <textarea id="wr" style="min-height:290px;font-size:13px" placeholder="Name&#10;Kartik Kathuria&#10;Contact Email address&#10;kartik@example.com&#10;Company/ Organization name&#10;..."></textarea>
     </div>
@@ -605,33 +663,53 @@ function pasteModal(){
   $('drawer').classList.add('on');$('scrim').classList.add('on');openId='__paste__';
   $('dx').onclick=$('dcan').onclick=$('scrim').onclick=closeDrawer;
 
-  const LBL={brand:'Brand name',partner:'Partner name',email:'Email',phone:'Phone',category:'Category',location:'Location',remarks:'Their request',certifications:'Certifications claimed',serviceModel:'Service model',capacity:'Serving capacity',multiCity:'Multi-city presence',clientele:'Existing clientele'};
+  const LBL={brand:'Brand name',partner:'Partner name',email:'Email',phone:'Phone',website:'Company website',
+    location:'Location',category:'Category',requirement:'Requirement',source:'Source',webNote:'Their website enquiry',
+    certifications:'Certifications claimed',serviceModel:'Service model',capacity:'Serving capacity',
+    multiCity:'Multi-city presence',clientele:'Existing clientele'};
+  const ORDER=['brand','partner','email','phone','website','location','category','serviceModel','capacity',
+    'multiCity','certifications','clientele','requirement','source','webNote'];
   const dupOf=p=>{
     const bn=norm(p.brand), em=(p.email||'').trim().toLowerCase();
     return LEADS.find(l=>(bn&&norm(l.brand)===bn)||(em&&(l.email||'').trim().toLowerCase()===em));
   };
   const preview=()=>{
-    const p=parseWebRequest($('wr').value), keys=Object.keys(p);
+    const p=parseWebRequest($('wr').value);
+    const keys=ORDER.filter(k=>p[k]);
+    const other=otherText(p);
     const d=keys.length?dupOf(p):null;
-    $('wprev').innerHTML=(d?`<div class="banner b-warn"><b>Already on the board.</b> ${esc(d.brand)} sits in ${esc(stageOf(d.stage).name)}. Adding this makes a second copy. Close this and open the existing lead if you meant to update it.</div>`:'')+
-      (keys.length
-      ? `<div class="sect"><span>Detected ${keys.length} field${keys.length>1?'s':''}</span></div>`+
-        keys.map(k=>`<div class="fld"><label>${LBL[k]||k}</label><div style="font-size:13px;line-height:20px;background:var(--page);border:1px solid var(--bl);border-radius:var(--r-in);padding:7px 10px;white-space:pre-wrap">${esc(p[k])}</div></div>`).join('')
-      : '<div class="banner b-warn">Nothing recognised yet. Check the labels match the website form.</div>');
+    const raw=($('wr').value||'').trim();
+    let html=d?`<div class="banner b-warn"><b>Already on the board.</b> ${esc(d.brand)} sits in ${esc(stageOf(d.stage).name)}. Adding this makes a second copy. Close this and open the existing lead if you meant to update it.</div>`:'';
+    if(!raw){html+='<div class="banner b-info">Paste the enquiry above, then Preview.</div>';}
+    else{
+      html+=keys.length
+        ? `<div class="sect"><span>Mapped to fields &middot; ${keys.length}</span></div>`+
+          keys.map(k=>`<div class="fld"><label>${LBL[k]||k}</label><div class="ro">${esc(p[k])}</div></div>`).join('')
+        : '<div class="banner b-warn">No familiar labels found. The lead will still be created, flagged for review, with everything kept below.</div>';
+      if(other)html+=`<div class="sect"><span>Other form details &middot; kept, not mapped</span></div><div class="ro">${esc(other)}</div>`;
+      if(keys.length&&keys.length<3)html+='<div class="banner b-warn" style="margin-top:13px">Only a couple of fields were recognised, so this will be flagged for review.</div>';
+    }
+    $('wprev').innerHTML=html;
     $('wadd').textContent=d?'Add second copy':'Create lead';
     return p;
   };
   $('wchk').onclick=preview;
   $('wadd').onclick=async()=>{
-    const p=preview();
-    if(!Object.keys(p).length){toast('Nothing to import');return;}
+    const p=parseWebRequest($('wr').value);
+    const raw=($('wr').value||'').trim();
+    if(!raw){toast('Nothing pasted');return;}
     const l={id:'w_'+Date.now().toString(36),stage:'yet_to_talk',docs:{},review:false,
       source:'Website',poc:'Gokul',leadDate:today(),
-      intent:'',requirement:'',website:'',linkedin:'',log:[],sheetNote:'',webNote:''};
-    ['brand','partner','email','phone','category','location'].forEach(k=>l[k]=p[k]||'');
+      intent:'',log:[],sheetNote:'',webNote:'',otherForm:'',rawForm:raw};
+    ['brand','partner','email','phone','website','location','category','requirement'].forEach(k=>l[k]=p[k]||'');
+    l.linkedin='';
     XF.forEach(x=>l[x.k]=p[x.k]||'');
-    l.webNote=(p.remarks||'').trim();          // context, never an update
+    l.webNote=(p.webNote||'').trim();
+    if(p.source)l.source=p.source;                 // "How did you hear about us"
+    l.otherForm=otherText(p);
     if(!l.brand){l.brand=l.partner||'Untitled website request';l.review=true;}
+    const known=['brand','partner','email','phone','website','location','category','requirement','webNote','source'].filter(k=>p[k]).length;
+    if(known<2)l.review=true;                      // barely parsed, so ask Gokul to look
     LEADS.unshift(l);
     closeDrawer();render();await save();
     toast(l.brand+' added to Yet to talk');
@@ -729,9 +807,11 @@ function openDrawer(id,work){
     <div class="fld"><label>Multi-city presence</label><input type="text" id="f_multiCity" value="${esc(l.multiCity)}"></div>
     <div class="fld"><label>Existing clientele</label><input type="text" id="f_clientele" value="${esc(l.clientele)}"></div>
 
-    ${(l.sheetNote||l.webNote)?`<div class="sect"><span>Context</span></div>
+    ${(l.sheetNote||l.webNote||l.otherForm||l.rawForm)?`<div class="sect"><span>Context</span></div>
       ${l.webNote?`<div class="ctx"><div class="k">Their website enquiry <b>read only</b></div><div class="v">${esc(l.webNote)}</div></div>`:''}
-      ${l.sheetNote?`<div class="ctx"><div class="k">From your sheet <b>read only</b></div><div class="v">${esc(l.sheetNote)}</div></div>`:''}`:''}
+      ${l.sheetNote?`<div class="ctx"><div class="k">From your sheet <b>read only</b></div><div class="v">${esc(l.sheetNote)}</div></div>`:''}
+      ${l.otherForm?`<div class="ctx"><div class="k">Other form details <b>read only</b></div><div class="v">${esc(l.otherForm)}</div></div>`:''}
+      ${l.rawForm?`<details class="ctx raw"><summary><span class="k" style="margin:0">Original submission <b>read only</b></span></summary><div class="v">${esc(l.rawForm)}</div></details>`:''}`:''}
 
     <div class="sect"><span>Updates</span></div>
     ${moved?`<div class="req ${gateBad?'bad':''}" id="reqBox">
@@ -838,9 +918,9 @@ async function addLead(){
 }
 
 function exportCSV(){
-  const head=['Brand Name','Lead Date','Location','Intent','Category','Partner Name','Email Id','Phone Number','Source','Company website','Linkedin URL','Requirement','Marketing POC','Stage','From your sheet','Website enquiry','Updates','Last update on','Latest update','Update history','Needs review','Certifications claimed','Service model','Serving capacity','Multi-city presence','Existing clientele','GST','FSSAI','Cancelled cheque','Aadhaar'];
+  const head=['Brand Name','Lead Date','Location','Intent','Category','Partner Name','Email Id','Phone Number','Source','Company website','Linkedin URL','Requirement','Marketing POC','Stage','From your sheet','Website enquiry','Other form details','Original submission','Updates','Last update on','Latest update','Update history','Needs review','Certifications claimed','Service model','Serving capacity','Multi-city presence','Existing clientele','GST','FSSAI','Cancelled cheque','Aadhaar'];
   const qt=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const rows=LEADS.map(l=>[l.brand,l.leadDate,l.location,l.intent,l.category,l.partner,l.email,l.phone,l.source,l.website,l.linkedin,l.requirement,l.poc,stageOf(l.stage).name,l.sheetNote||'',l.webNote||'',(l.log||[]).length,(latest(l)||{}).ts||'',(latest(l)||{}).text||'',(l.log||[]).map(e=>[e.ts||'no date',e.kind==='move'?stageOf(e.from||'yet_to_talk').name+' -> '+stageOf(e.to).name:'Update',e.text].join(' | ')).join('\n'),l.review?'Yes':'',...XF.map(x=>l[x.k]||''),...DOCS.map(d=>l.docs&&l.docs[d.k]?'Received':'Pending')]);
+  const rows=LEADS.map(l=>[l.brand,l.leadDate,l.location,l.intent,l.category,l.partner,l.email,l.phone,l.source,l.website,l.linkedin,l.requirement,l.poc,stageOf(l.stage).name,l.sheetNote||'',l.webNote||'',l.otherForm||'',l.rawForm||'',(l.log||[]).length,(latest(l)||{}).ts||'',(latest(l)||{}).text||'',(l.log||[]).map(e=>[e.ts||'no date',e.kind==='move'?stageOf(e.from||'yet_to_talk').name+' -> '+stageOf(e.to).name:'Update',e.text].join(' | ')).join('\n'),l.review?'Yes':'',...XF.map(x=>l[x.k]||''),...DOCS.map(d=>l.docs&&l.docs[d.k]?'Received':'Pending')]);
   const csv=[head.map(qt).join(','),...rows.map(r=>r.map(qt).join(','))].join('\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
